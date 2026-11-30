@@ -18,6 +18,19 @@
         class="af-foreign-inline-list-title me-auto text-sm font-semibold text-lightShowTableHeadingText dark:text-darkShowTableHeadingText"
       >{{ listResource.label }} {{$t('inline records')}}</h4>
 
+      <!-- the foreign resource's list beforeActionButtons, with the same props as on its own list page -->
+      <component
+        v-for="(c, i) in listResource?.options?.pageInjections?.list?.beforeActionButtons || []"
+        :key="`before-action-button-${i}`"
+        :is="getCustomComponent(formatComponent(c))"
+        :meta="c.meta"
+        :resource="listResource"
+        :adminUser="adminUser"
+        :checkboxes="checkboxes"
+        :clearCheckboxes="clearCheckboxes"
+        :updateList="getList"
+      />
+
       <LinkButton v-if="createIsAllowed"
         :to="{
           name: 'resource-create',
@@ -132,7 +145,7 @@ import {
   IconPlus,
 } from '@iconify-prerendered/vue-lucide';
 import { showErrorTost, showWarningTost } from '@/composables/useFrontendApi';
-import { getIcon, btoa_function } from '@/utils';
+import { getIcon, btoa_function, getCustomComponent, formatComponent } from '@/utils';
 import { useI18n } from 'vue-i18n';
 import ThreeDotsMenu from '@/components/ThreeDotsMenu.vue';
 import type { FilterParams } from '@/types/Common';
