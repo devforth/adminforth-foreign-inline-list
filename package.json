@@ -5,6 +5,9 @@
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "publishConfig": {
     "access": "public"
   },
@@ -24,11 +27,11 @@
   "license": "MIT",
   "devDependencies": {
     "@types/clone": "^2.1.4",
-    "@types/node": "^22.10.7",
-    "adminforth": "^4.7.3",
-    "semantic-release": "^24.2.1",
+    "@types/node": "^22.20.7",
+    "adminforth": "^4.28.3",
+    "semantic-release": "^25.0.9",
     "semantic-release-slack-bot": "^4.0.2",
-    "typescript": "^5.7.3"
+    "typescript": "^7.0.2"
   },
   "release": {
     "plugins": [
@@ -57,7 +60,7 @@
   },
   "dependencies": {
     "clone": "^2.1.2",
-    "zod": "^4.3.6"
+    "zod": "^4.6.7"
   },
   "peerDependencies": {
     "adminforth": "^4.7.3"
