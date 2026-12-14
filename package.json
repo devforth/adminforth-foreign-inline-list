@@ -63,6 +63,6 @@
     "zod": "^4.6.7"
   },
   "peerDependencies": {
-    "adminforth": "^4.7.3"
+    "adminforth": "^4.22.0"
   }
 }

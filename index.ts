@@ -5,7 +5,7 @@ import type {
 } from "adminforth";
 import clone from 'clone';
 
-import { AdminForthPlugin, AdminForthResourcePages, suggestIfTypo } from "adminforth";
+import { AdminForthPlugin, AdminForthResourcePages, Filters, suggestIfTypo } from "adminforth";
 import { PluginOptions } from "./types.js";
 import { interpretResource, ActionCheckSource } from "adminforth";
 import { z } from "zod";
@@ -74,6 +74,20 @@ export default class ForeignInlineListPlugin extends AdminForthPlugin {
           const resource = this.adminforth.config.resources.find((res) => res.resourceId == resourceId);
           if (!resource) {
               return { error: await tr(`Resource {resourceId} not found`, 'errors', { resourceId }) };
+          }
+
+          // the ids come from the client: run the action only when the user can list every record, as core start_custom_bulk_action does
+          const connector = this.adminforth.connectors[resource.dataSource];
+          let listedCount: number;
+          try {
+            listedCount = await this.adminforth.resource(resourceId)
+              .asUser(adminUser, { meta: { requestBody: body }, extra: { body, query, headers, cookies, requestUrl, response } })
+              .count(Filters.OR(recordIds.map((recordId) => Filters.AND(connector.getPrimaryKeyFilters!(resource, recordId)))));
+          } catch (e) {
+            return { error: (e as Error).message };
+          }
+          if (listedCount !== new Set(recordIds).size) {
+            return { error: await tr('Some of the selected records were not found', 'errors') };
           }
 
           const resourceCopy = clone({ ...resource, plugins: undefined });
