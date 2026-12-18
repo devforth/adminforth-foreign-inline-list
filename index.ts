@@ -37,6 +37,10 @@ export default class ForeignInlineListPlugin extends AdminForthPlugin {
     server.endpoint({
       method: 'POST',
       path: `/plugin/${this.pluginInstanceId}/get_resource`,
+      agent: {
+        onlyReadsData: true,
+        callsExternalServices: false,
+      },
       handler: async ({ body, adminUser }) => {
         const resource = this.adminforth.config.resources.find((res) => this.options.foreignResourceId === res.resourceId);
         if (!resource) {
