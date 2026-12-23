@@ -146,7 +146,7 @@ import {
   IconListFilter,
   IconPlus,
 } from '@iconify-prerendered/vue-lucide';
-import { showErrorTost, showWarningTost } from '@/composables/useFrontendApi';
+import { showErrorTost } from '@/composables/useFrontendApi';
 import { getIcon, btoa_function, getCustomComponent, formatComponent } from '@/utils';
 import { useI18n } from 'vue-i18n';
 import ThreeDotsMenu from '@/components/ThreeDotsMenu.vue';
@@ -459,7 +459,7 @@ onMounted( async () => {
   })).resource;
 
   if (listResource.value?.options?.allowedActions?.create && listResourceRefColumn.value && !listResourceRefColumn.value.showIn.create) {
-    showWarningTost(t(`Resource '${listResource.value.resourceId}' column '${listResourceRefColumn.value.name}' should be editable on create page for 'create' action to be enabled`));
+    console.warn(`Resource '${listResource.value.resourceId}' column '${listResourceRefColumn.value.name}' should be editable on create page for 'create' action to be enabled`);
   }
   
   columnsMinMax.value = await callAdminForthApi({

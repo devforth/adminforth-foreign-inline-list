@@ -238,6 +238,9 @@ export default class ForeignInlineListPlugin extends AdminForthPlugin {
           targetGroup.columns.splice(this.options.placeInGroup.position, 0, newColumn.name);
         }
       }
+      if (!columnAdded) {
+        console.warn(`ForeignInlineListPlugin: group "${this.options.placeInGroup.name}" from placeInGroup not found in resource "${resourceConfig.resourceId}", the inline list is not shown`);
+      }
     } else {
       resourceConfig.columns.push(newColumn);
     }
