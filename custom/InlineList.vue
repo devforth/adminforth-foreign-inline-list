@@ -8,6 +8,7 @@
       :show="filtersShow"
       @hide="filtersShow = false"
       :filtersStore="filtersStore"
+      :resourceId="listResource.resourceId"
     />
   </Teleport>
 
@@ -121,6 +122,7 @@
         @update:records="getList"
 
         :page="page"
+        :filters="endFilters"
         :sort="sort"
         :pageSize="pageSize"
         :totalRows="totalRows"
