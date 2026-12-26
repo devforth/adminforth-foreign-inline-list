@@ -39,7 +39,7 @@
           query: meta.disableForeignListResourceRefColumn ? {
             returnTo: $route.fullPath,
           } : {
-            values: btoa_function(JSON.stringify({[listResourceRefColumn.name]: props.record[selfPrimaryKeyColumn.name]})),
+            values: btoa_function(JSON.stringify({[listResourceRefColumn.name]: props.record[selfPrimaryKeyColumn.name]?.pk ?? props.record[selfPrimaryKeyColumn.name]})),
             readonlyColumns: btoa_function(JSON.stringify([listResourceRefColumn.name])),
             returnTo: $route.fullPath,
           },
@@ -328,7 +328,7 @@ const createIsAllowed = computed(() => {
   }
 
   // a one-to-one child (its primary key is the reference to the parent) can have only one record
-  if (listResourceRefColumn.value?.primaryKey && totalRows.value > 0) {
+  if (listResourceRefColumn.value?.primaryKey && totalRows.value > 0 && listResource.value.columns.filter(c => c.primaryKey).length === 1) {
     return false;
   }
   return true;
@@ -427,6 +427,7 @@ async function getList() {
     return row;
   });
   totalRows.value = data.total;
+  if (totalRows.value) page.value = Math.min(page.value, Math.ceil(totalRows.value / pageSize.value));
 
   await nextTick();
 }
