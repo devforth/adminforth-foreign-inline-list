@@ -15,7 +15,7 @@
   <td colspan="2" class="af-foreign-inline-list block md:table-cell px-5 py-4">
     <div class="flex flex-wrap items-center gap-2 mb-3">
       <h4 v-if="listResource"
-        class="af-foreign-inline-list-title me-auto text-sm font-semibold text-lightShowTableHeadingText dark:text-darkShowTableHeadingText"
+        class="af-foreign-inline-list-title me-auto text-sm font-semibold text-text"
       >{{ listResource.label }} {{$t('inline records')}}</h4>
 
       <!-- the foreign resource's list beforeActionButtons, with the same props as on its own list page -->
@@ -60,7 +60,7 @@
         {{$t('Filter')}}
         <span
           v-if="filtersStore.visibleFiltersCount"
-          class="inline-flex items-center justify-center min-w-[1.125rem] h-[1.125rem] px-1 ms-1 rounded-full text-[11px] font-semibold tabular-nums bg-lightPrimary text-lightPrimaryContrast dark:bg-darkPrimary dark:text-darkPrimaryContrast"
+          class="inline-flex items-center justify-center min-w-4.5 h-4.5 px-1 ms-1 rounded-full text-[11px] font-semibold tabular-nums bg-primary text-on-primary"
         >
           {{ filtersStore.visibleFiltersCount }}
         </span>
@@ -104,7 +104,7 @@
         <component
           v-if="action.icon && !bulkActionLoadingStates[action.id]"
           :is="getIcon(action.icon)"
-          class="w-4 h-4 text-lightInputIconColor dark:text-darkInputIconColor"
+          class="w-4 h-4 text-text-muted"
         />
         {{ `${action.label} (${checkboxes.length})` }}
       </Button>
