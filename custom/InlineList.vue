@@ -13,7 +13,7 @@
   </Teleport>
 
   <!-- the list takes the whole row of the show table and sits in the card like a group: a semibold title, the buttons next to it, the table under them -->
-  <td colspan="2" class="af-foreign-inline-list block md:table-cell px-5 py-4">
+  <td v-if="!listIsRefused || createIsAllowed" colspan="2" class="af-foreign-inline-list block md:table-cell px-5 py-4">
     <div class="flex flex-wrap items-center gap-2 mb-3">
       <h4 v-if="listResource"
         class="af-foreign-inline-list-title me-auto text-sm font-semibold text-lightShowTableHeadingText dark:text-darkShowTableHeadingText"
@@ -30,6 +30,7 @@
         :checkboxes="checkboxes"
         :clearCheckboxes="clearCheckboxes"
         :updateList="getList"
+        :filtersStore="filtersStore"
       />
 
       <LinkButton v-if="createIsAllowed"
@@ -52,7 +53,7 @@
       </LinkButton>
 
       <Button
-        v-if="listResource?.options?.allowedActions?.filter"
+        v-if="listResource?.options?.allowedActions?.filter && !listIsRefused"
         class="af-foreign-inline-list-filter-button"
         variant="secondary"
         @click="()=>{filtersShow = !filtersShow}"
@@ -69,12 +70,15 @@
 
       <ThreeDotsMenu
         v-if="listResource"
+        :resource="listResource"
         :threeDotsDropdownItems="listResource.options.pageInjections?.list?.threeDotsDropdownItems"
         :bulkActions="listResource.options.bulkActions"
         :checkboxes="checkboxes"
         @startBulkAction="startBulkAction"
         :updateList="getList"
         :clearCheckboxes="clearCheckboxes"
+        :filtersStore="filtersStore"
+        :baseFilters="baseFilters"
       ></ThreeDotsMenu>
     </div>
 
@@ -112,7 +116,7 @@
     </div>
 
     <!-- a grid item may shrink below the width of the table, so a wide table scrolls inside the card -->
-    <div class="grid min-w-0">
+    <div v-if="!listIsRefused" class="grid min-w-0">
       <ResourceListTable
         :resource="listResource"
         :rows="rows"
@@ -171,6 +175,8 @@ const pageSize = computed(() => listResource.value?.options?.listPageSize || 10)
 
 const rows = ref(null);
 const totalRows = ref(0);
+// the user may not list the child resource, so there is nothing to show
+const listIsRefused = ref(false);
 
 // local filters source for the inline list filter store
 const filters = ref<FilterParams[]>([]);
@@ -214,7 +220,9 @@ const filtersStore: AdminforthFilterStoreUnwrapped = {
   },
 
   setFilter: (filter: FilterParams) => {
-    filters.value.push(filter);
+    // same as adminforth.list.setFilter on a list page: replace, or remove when there is no value
+    const others = filters.value.filter(f => f.field !== filter.field || f.operator !== filter.operator);
+    filters.value = filter.value === undefined ? others : [...others, filter];
   },
 
   setFilters: (f: FilterParams[]) => {
@@ -318,6 +326,9 @@ const endFilters = computed(() => {
   return toReturn;
 });
 
+// what limits this list without the filters which user has set
+const baseFilters = computed(() => endFilters.value.filter((f) => !filters.value.includes(f)));
+
 const createIsAllowed = computed(() => {
   if (!listResource.value?.options?.allowedActions?.create) {
     return false;
@@ -413,8 +424,11 @@ async function getList() {
     }
   });
 
+  listIsRefused.value = data.error === 'Action is not allowed';
   if (data.error) {
-    showErrorTost(data.error);
+    if (!listIsRefused.value) {
+      showErrorTost(data.error);
+    }
     rows.value = [];
     totalRows.value = 0;
     return;
