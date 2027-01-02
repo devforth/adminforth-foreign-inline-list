@@ -53,6 +53,17 @@ export default class ForeignInlineListPlugin extends AdminForthPlugin {
           this.options.modifyTableResourceConfig(resourceCopy);
         }
 
+        // JSON drops functions, so resolve showIn for this user, in a copy: the hook above can bring in shared objects
+        resourceCopy.columns = await Promise.all(resourceCopy.columns.map(async (column) => ({
+          ...column,
+          showIn: Object.fromEntries(await Promise.all(Object.entries(column.showIn ?? {}).map(async ([page, value]) => [
+            page,
+            typeof value === 'function'
+              ? await value({ adminUser, resource: resourceCopy, meta: {}, source: ActionCheckSource.DisplayButtons, adminforth: this.adminforth })
+              : value,
+          ]))),
+        })));
+
         const { allowedActions } = await interpretResource(adminUser, resourceCopy, {}, ActionCheckSource.DisplayButtons, this.adminforth);
 
         return { 

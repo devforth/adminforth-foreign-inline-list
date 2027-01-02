@@ -13,7 +13,7 @@ Foreign inline list plugin allows to display a list (table) of items from a fore
 Import plugin:
 
 ```bash
-pnpm add @adminforth/foreign-inline-list --save
+pnpm add @adminforth/foreign-inline-list
 ```
 
 ```ts title="./resources/adminuser.ts"
@@ -253,6 +253,25 @@ export default {
 }
 
 ```
+
+The right to delete the parent record covers its child records too, so give it only to users who may delete those as well.
+
+The `delete` hooks of the child resource do run with `cascade`. To protect child records, refuse in `delete.beforeSave`, then the parent record is not deleted either:
+
+```ts title="./resources/apartments.ts"
+  hooks: {
+    delete: {
+      beforeSave: async ({ adminUser }: any) => {
+        if (adminUser?.dbUser.role !== 'superadmin') {
+          return { ok: false, error: 'Only a superadmin can delete apartments' };
+        }
+        return { ok: true };
+      },
+    },
+  },
+```
+
+Records that were already deleted or unlinked before the refusal stay that way. These can be records of another child resource, or child records of the protected record itself. So add the same hook to every resource that the cascade can reach.
 
 #### The onDelete option supports two modes:
 
